@@ -31,6 +31,14 @@ class Users(models.Model):
         help_text="The name of the phonenumber."
     )
 
+    type_user = models.CharField(
+        max_length=20,
+        unique=False,
+        default="user",
+        verbose_name="type_user",
+        help_text="The name of the type_user."
+    )
+
     created_at = models.DateTimeField(
         auto_now_add=True,
         verbose_name="Created At",

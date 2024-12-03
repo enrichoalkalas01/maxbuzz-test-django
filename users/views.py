@@ -29,6 +29,7 @@ def create_user(request):
         'password': hashed_password.decode('utf-8'),
         'email': request.data.get('email') or '-',
         'phonenumber': request.data.get('phonenumber') or '-',
+        'type_user': "user",
     }
 
     serializer = UserSerializer(data=data_passing)
@@ -66,6 +67,7 @@ def user_detail(request, pk):
             'password': newpassword,
             'email': request.data.get('email', user.email),
             'phonenumber': request.data.get('phonenumber', user.phonenumber),
+            'type_user': request.data.get('type_user', user.type_user),
         }
         
         serializer = UserSerializer(user, data=data_passing)
