@@ -29,6 +29,7 @@ class Products(models.Model):
 
     is_active = models.BooleanField(
         default=True,
+        blank=True,
         verbose_name="Is Active",
         help_text="Set to false if the product is no longer available."
     )
