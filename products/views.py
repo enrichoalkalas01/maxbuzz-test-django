@@ -7,11 +7,44 @@ from rest_framework import status
 from .models import Products
 from .serializer import ProductSerializer
 from utils.response_handler import response_list, response_data
+from rest_framework.pagination import PageNumberPagination
+from django.db.models import Q
+
+class CustomPagination(PageNumberPagination):
+    page_size = 10 
+    page_size_query_param = 'size' 
+    max_page_size = 100 
 
 @api_view(["GET"])
 def get_product(request):
     products = Products.objects.all()
-    serializer = ProductSerializer(products, many=True)
+
+    # Query parameters
+    page = request.query_params.get('page', 1)
+    size = request.query_params.get('size', 5)
+    query = request.query_params.get('query', None)
+    ordering = request.query_params.get('ordering', None)
+
+    print(f"Page: {page}, Size: {size}, Query: {query}, Ordering: {ordering}")
+
+    if query:
+        products = products.filter(
+            Q(name__icontains=query) |
+            Q(description__icontains=query) |
+            Q(category__icontains=query)
+        )
+
+    # Sorting
+    if ordering:
+        products = products.order_by(ordering)
+
+    # Pagination
+    paginator = CustomPagination()
+    paginated_products = paginator.paginate_queryset(products, request)
+
+    # Serializing data
+    serializer = ProductSerializer(paginated_products, many=True)
+
     return response_list({ 'data': serializer.data, 'status': status.HTTP_200_OK })
 
 @api_view(["POST"])
