@@ -37,7 +37,14 @@ def create_user(request):
         serializer.save()
         return response_data({ 'data': serializer.data, 'status': status.HTTP_201_CREATED })
     else:
-        return response_data({ 'data': serializer.data, 'status': status.HTTP_400_BAD_REQUEST, 'errors': serializer.errors })
+        error_messages = []
+        for field, errors in serializer.errors.items():
+            for error in errors:
+                error_messages.append(f"{field}: {error}")
+
+        combined_error_message = "Failed to create user! " + " | ".join(error_messages)
+
+        return response_data({ 'data': serializer.data, 'status': status.HTTP_400_BAD_REQUEST, 'errors': serializer.errors, 'message':  combined_error_message })
     
 
 @api_view(["GET", "PUT", "DELETE"])
@@ -96,17 +103,20 @@ def authentication(request):
     if not decode:
         return response_data({ 'status': status.HTTP_400_BAD_REQUEST })
     else:
-        access_token_exp = datetime.utcnow() + timedelta(hours=3) 
+        access_token_exp = datetime.utcnow() + timedelta(days=1)
         access_payload = {
+            'id': user.id,
             'username': user.username,
             'email': user.email,
             'exp': access_token_exp
         }
 
         access_token = jwt.encode(access_payload, SECRET_KEY, algorithm='HS256')
+        
 
         refresh_token_exp = datetime.utcnow() + timedelta(days=7)
         refresh_payload = {
+            'id': user.id,
             'username': user.username,
             'exp': refresh_token_exp
         }
@@ -114,6 +124,7 @@ def authentication(request):
         refresh_token = jwt.encode(refresh_payload, REFRESH_SECRET_KEY, algorithm='HS256')
 
         data_passing = {
+            'id': user.id,
             'username': user.username,
             'email': user.email,
             'phonenumber': user.phonenumber,

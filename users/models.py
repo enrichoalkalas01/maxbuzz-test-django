@@ -26,7 +26,7 @@ class Users(models.Model):
     phonenumber = models.CharField(
         max_length=255,
         blank=True,
-        unique=True,
+        unique=False,
         verbose_name="phonenumber",
         help_text="The name of the phonenumber."
     )

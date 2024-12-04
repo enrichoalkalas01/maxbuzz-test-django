@@ -10,6 +10,8 @@ def response_list(params):
     if ( status >= 400 ):
         return response_errors({
             'status': status,
+            'errors': params.get('errors'),
+            'message': message,
         })
     else:
         response_data = {
@@ -35,9 +37,12 @@ def response_data(params):
     status = params.get('status', 500)
     status_text = params.get('status_text', 'Successfull.') 
 
+    print(params.get("errors"))
     if ( status >= 400 ):
         return response_errors({
             'status': status,
+            'errors': params.get('errors'),
+            'message': message,
         })
     else:
         response_data = {
@@ -45,7 +50,6 @@ def response_data(params):
             'message': message,
             'status': status,
             'status_text': status_text,
-            'errors': params.get('errors')
         }
         
     return Response(response_data, status=status)
