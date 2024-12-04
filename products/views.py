@@ -30,8 +30,7 @@ def get_product(request):
     if query:
         products = products.filter(
             Q(name__icontains=query) |
-            Q(description__icontains=query) |
-            Q(category__icontains=query)
+            Q(description__icontains=query)
         )
 
     # Sorting
@@ -45,7 +44,11 @@ def get_product(request):
     # Serializing data
     serializer = ProductSerializer(paginated_products, many=True)
 
-    return response_list({ 'data': serializer.data, 'status': status.HTTP_200_OK })
+    return response_list({ 'data': serializer.data, 'status': status.HTTP_200_OK, 'pagination': {
+        'size': size,
+        'page': page,
+        'query': query,
+    } })
 
 @api_view(["POST"])
 def create_product(request):
